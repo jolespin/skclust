@@ -337,17 +337,16 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
 
         # Resolve resolution_parameter
         if self.resolution_parameter == "auto":
-            logger.warning(
-                "resolution_parameter='auto' resolved to median edge weight ({:.4f}). "
-                "This is a conservative default; consider a resolution sweep with "
-                "domain-informed selection for production analyses.".format(self.resolution_parameter_)
-            )
             if self.weight is not None:
                 self.resolution_parameter_ = float(np.median(X.es[self.weight]))
             else:
                 n = X.vcount()
                 self.resolution_parameter_ = X.ecount() / (n * (n - 1) / 2)
-            self._log(f"Auto resolution_parameter: {self.resolution_parameter_:.4f}", "info")
+            logger.warning(
+                "resolution_parameter='auto' resolved to median edge weight ({:.4f}). "
+                "This is a conservative default; consider a resolution sweep with "
+                "domain-informed selection for production analyses.".format(self.resolution_parameter_)
+            )
         else:
             self.resolution_parameter_ = self.resolution_parameter
 
