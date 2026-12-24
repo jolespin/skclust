@@ -18,7 +18,6 @@ Optional dependencies for specific features:
 pip install dynamicTreeCut     # Dynamic tree cutting
 pip install leidenalg igraph   # Leiden clustering
 pip install faiss-cpu           # Fast approximate kNN (or faiss-gpu)
-pip install deslib              # FAISS-based kNN classifier/transformer
 pip install matplotlib seaborn  # Visualization
 ```
 
@@ -32,7 +31,7 @@ from skclust.hierarchical import HierarchicalClustering
 
 X, y = make_blobs(n_samples=100, centers=4, random_state=42)
 
-hc = HierarchicalClustering(method='ward', cut_method='dynamic', min_cluster_size=5)
+hc = HierarchicalClustering(method='ward', cut_method='hybrid', min_cluster_size=5)
 labels = hc.fit_transform(X)
 
 fig, axes = hc.plot(show_clusters=True)
@@ -86,10 +85,7 @@ graph = knn.to_igraph()
 |-------|-------------|
 | `KNeighborsCosineGraph` | kNN graph using cosine similarity with automatic k selection via knee detection (FAISS or sklearn backend) |
 | `SharedNearestNeighborsGraph` | Shared nearest neighbor graph from precomputed kNN with knee-based k selection |
-| `EnsembleKNeighborsClassifier` | kNN classifier that ensembles predictions across multiple k values |
 | `KNeighborsThresholdClassifier` | Distance-weighted kNN classifier with per-class reject option and margin-based confidence |
-| `FaissKNNClassifier` | Sklearn-compatible kNN classifier using FAISS via DESlib |
-| `FaissKNNTransformer` | Sklearn-compatible kNN transformer using FAISS via DESlib |
 
 Utility functions: `kneighbors_graph_from_transformer`, `kneighbors_to_snn_graph`, `brute_force_kneighbors_graph_from_rectangular_distance`, `pairwise_distances_kneighbors`, `convert_distance_matrix_to_kneighbors_matrix`, `kneighbors_to_igraph`, `kneighbors_classification_assignment_score`
 
