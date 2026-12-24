@@ -337,17 +337,16 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
 
         # Resolve resolution_parameter
         if self.resolution_parameter == "auto":
-            logger.warning(
-                "resolution_parameter='auto' resolved to median edge weight ({:.4f}). "
-                "This is a conservative default; consider a resolution sweep with "
-                "domain-informed selection for production analyses.".format(self.resolution_parameter_)
-            )
             if self.weight is not None:
                 self.resolution_parameter_ = float(np.median(X.es[self.weight]))
             else:
                 n = X.vcount()
                 self.resolution_parameter_ = X.ecount() / (n * (n - 1) / 2)
-            self._log(f"Auto resolution_parameter: {self.resolution_parameter_:.4f}", "info")
+            logger.warning(
+                "resolution_parameter='auto' resolved to median edge weight ({:.4f}). "
+                "This is a conservative default; consider a resolution sweep with "
+                "domain-informed selection for production analyses.".format(self.resolution_parameter_)
+            )
         else:
             self.resolution_parameter_ = self.resolution_parameter
 
@@ -388,7 +387,7 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
         # (RBConfiguration, CPM, ...), unless the user already set it.
         if "resolution_parameter" not in leiden_kws:
             if "resolution_parameter" in inspect.signature(partition_type).parameters:
-                leiden_kws_full["resolution_parameter"] = self.resolution_parameter
+                leiden_kws_full["resolution_parameter"] = self.resolution_parameter_
         self._log(
             f"Partition: {partition_type.__name__}, "
             f"resolution={leiden_kws_full.get('resolution_parameter', 'N/A')}",
@@ -581,11 +580,11 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
         self.n_edges_filtered_ = self.filtered_graph_.ecount()
 
         quality_initial = _compute_quality(
-            X, self.labels_, partition_type, self.resolution_parameter, weight=weight_attr
+            X, self.labels_, partition_type, self.resolution_parameter_, weight=weight_attr
         )
         quality_filtered = _compute_quality(
             self.filtered_graph_, self.labels_, partition_type,
-            self.resolution_parameter, weight=weight_attr,
+            self.resolution_parameter_, weight=weight_attr,
         )
         self.quality_ = pd.Series(
             {"initial": quality_initial, "filtered": quality_filtered}, name="Quality"
@@ -645,7 +644,7 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
             )
             logger.info(
                 "Quality ({}, resolution={}): initial={:.4f}, filtered={:.4f}".format(
-                    partition_type.__name__, self.resolution_parameter,
+                    partition_type.__name__, self.resolution_parameter_,
                     self.quality_["initial"], self.quality_["filtered"],
                 )
             )
