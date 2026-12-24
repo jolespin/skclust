@@ -387,7 +387,7 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
         # (RBConfiguration, CPM, ...), unless the user already set it.
         if "resolution_parameter" not in leiden_kws:
             if "resolution_parameter" in inspect.signature(partition_type).parameters:
-                leiden_kws_full["resolution_parameter"] = self.resolution_parameter
+                leiden_kws_full["resolution_parameter"] = self.resolution_parameter_
         self._log(
             f"Partition: {partition_type.__name__}, "
             f"resolution={leiden_kws_full.get('resolution_parameter', 'N/A')}",
@@ -580,11 +580,11 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
         self.n_edges_filtered_ = self.filtered_graph_.ecount()
 
         quality_initial = _compute_quality(
-            X, self.labels_, partition_type, self.resolution_parameter, weight=weight_attr
+            X, self.labels_, partition_type, self.resolution_parameter_, weight=weight_attr
         )
         quality_filtered = _compute_quality(
             self.filtered_graph_, self.labels_, partition_type,
-            self.resolution_parameter, weight=weight_attr,
+            self.resolution_parameter_, weight=weight_attr,
         )
         self.quality_ = pd.Series(
             {"initial": quality_initial, "filtered": quality_filtered}, name="Quality"
@@ -644,7 +644,7 @@ class ConsensusLeidenClustering(BaseEstimator, ClusterMixin):
             )
             logger.info(
                 "Quality ({}, resolution={}): initial={:.4f}, filtered={:.4f}".format(
-                    partition_type.__name__, self.resolution_parameter,
+                    partition_type.__name__, self.resolution_parameter_,
                     self.quality_["initial"], self.quality_["filtered"],
                 )
             )
